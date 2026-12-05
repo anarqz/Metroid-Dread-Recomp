@@ -23,7 +23,7 @@
 namespace fe {
 
 static const wchar_t* UA = L"MetroidDreadRecomp-updater";
-static const char* REPO = "yozander2009-stack/Metroid-Dread-Recomp";
+static const char* REPO = "anarqz/Metroid-Dread-Recomp";   // the plugin API build: updates come from the fork until it is merged
 
 struct ManFile { std::string sha, path; long long size = 0; };
 // extra / xfile (0.5.10+): the bundled Clang, a package of its own fetched only where it is missing (updates before it

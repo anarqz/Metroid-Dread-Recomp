@@ -28,7 +28,7 @@
 
 namespace fe {
 
-static const char* REPO = "yozander2009-stack/Metroid-Dread-Recomp";
+static const char* REPO = "anarqz/Metroid-Dread-Recomp";   // the plugin API build: updates come from the fork until it is merged
 static const char* MANIFEST = "update-linux.txt";
 
 // updater <n>: the lowest updater level that can install it (as on Windows); a higher one is offered as its page
