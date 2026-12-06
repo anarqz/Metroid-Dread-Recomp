@@ -185,6 +185,10 @@ static DWORD WINAPI check_thread(void*) {
     Manifest m = parse_manifest(t);
     if (!m.ok) { set_error("the update information could not be read"); return 0; }
     std::string have = installed_version();
+    // the plugin API build never updates to a release without its modding support (the official one, before the plugin API
+    // is merged): such a release is not offered, the installed version is kept
+    bool api = false; for (auto& f : m.files) if (f.path == "recompiler/dread/plugin_hooks.py") api = true;
+    if (!api) { ulock(); g_us.latest = have; g_us.installed = have; g_us.stage = UP_CURRENT; uunlock(); return 0; }
     bool newer = have.empty() || vcmp(have, m.version) < 0, same = !newer && vcmp(have, m.version) == 0;
     bool compiler = same && xmissing(m) > 0;
     // the same version with files missing or of another size (an update stopped before 0.6.1, files deleted or quarantined):

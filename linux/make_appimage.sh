@@ -109,11 +109,14 @@ rm -rf "$T" "$R/__pycache__" "$R/dread/__pycache__"
 # change means the game code must be rebuilt after an update
 VERSION=${VERSION:-0.0.0-dev}; TAG=${TAG:-v$VERSION}
 RHASH=$( cd "$R" && find . -path ./gcc -prune -o -path ./clang -prune -o -path ./python -prune -o -type f -print | LC_ALL=C sort | xargs -d '\n' sha256sum | sha256sum | cut -c1-64 )
-printf 'version %s\ntag %s\nrecompiler %s\n' "$VERSION" "$TAG" "$RHASH" > "$A/usr/share/metroid-dread/update.txt"
+# plugin_api: the plugin API this build has; the fork's updater installs only releases that have one (no update to a build
+# without the modding support)
+printf 'version %s\ntag %s\nrecompiler %s\nplugin_api %s\n' "$VERSION" "$TAG" "$RHASH" "$(sed -n 's/^#define SWR_PLUGIN_API_VERSION \([0-9]*\).*/\1/p' "$W/runtime/plugin/swr_plugin.h")" > "$A/usr/share/metroid-dread/update.txt"
 
 # desktop entry, icon (the 256 px PNG inside runtime/app.ico) and AppRun
 cp "$W/linux/appimage/AppRun" "$A/AppRun"; chmod +x "$A/AppRun"
 cp "$W/linux/appimage/metroid-dread.desktop" "$A/"
+cp "$W/dread/recomplauncher.json" "$A/"   # RecompLauncher reads it at the AppImage's root: this build's repository, starting, saves
 "$PY" -I - "$W/runtime/app.ico" "$A/metroid-dread.png" <<'EOF'
 import struct, sys
 d = open(sys.argv[1], 'rb').read(); n = struct.unpack_from('<HHH', d)[2]

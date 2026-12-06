@@ -32,7 +32,8 @@ static const char* REPO = "anarqz/Metroid-Dread-Recomp";   // the plugin API bui
 static const char* MANIFEST = "update-linux.txt";
 
 // updater <n>: the lowest updater level that can install it (as on Windows); a higher one is offered as its page
-struct LxManifest { std::string version, tag, pkg, pkg_sha, recompiler; long long pkg_size = 0; int updater = 1; bool ok = false; };
+// plugin_api <n>: the plugin API the release has (none: a build without the modding support, never installed here)
+struct LxManifest { std::string version, tag, pkg, pkg_sha, recompiler; long long pkg_size = 0; int updater = 1, plugin_api = 0; bool ok = false; };
 static const int UPDATER_LEVEL = 2;
 
 static std::mutex g_um;
@@ -63,6 +64,7 @@ static LxManifest parse(const std::string& t) {
         std::string k = l.substr(0, s1), v = l.substr(s1 + 1);
         if (k == "version") m.version = v; else if (k == "tag") m.tag = v; else if (k == "recompiler") m.recompiler = v;
         else if (k == "updater") m.updater = atoi(v.c_str());
+        else if (k == "plugin_api") m.plugin_api = atoi(v.c_str());
         else if (k == "package") { size_t a = v.find(' '), b = a == std::string::npos ? a : v.find(' ', a + 1); if (b == std::string::npos) continue;
             m.pkg = v.substr(0, a); m.pkg_sha = v.substr(a + 1, b - a - 1); m.pkg_size = atoll(v.c_str() + b + 1); }
     }
@@ -145,6 +147,7 @@ void update_check_async() {
         LxManifest m = parse(t);
         if (!m.ok) { set_error("the update information could not be read"); return; }
         std::lock_guard<std::mutex> l(g_um);
+        if (m.plugin_api < 1) { g_us.latest = have; g_us.stage = UP_CURRENT; return; }   // no modding support: the installed version is kept
         g_latest = m; g_latest_text = t; g_us.latest = m.version;
         g_us.stage = (have.empty() || vcmp(have, m.version) < 0) ? UP_AVAILABLE : UP_CURRENT;
         g_us.manual = g_us.stage == UP_AVAILABLE && m.updater > UPDATER_LEVEL;

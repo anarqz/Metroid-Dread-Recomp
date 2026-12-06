@@ -2,7 +2,7 @@
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
   "name": "Metroid Dread",
-  "repo": "yozander2009-stack/Metroid-Dread-Recomp",
+  "repo": "anarqz/Metroid-Dread-Recomp",
   "start": {
     "program": [
       "Metroid Dread.exe",
